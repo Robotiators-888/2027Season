@@ -4,10 +4,7 @@ import static org.wpilib.units.Units.*;
 
 import org.littletonrobotics.junction.AutoLog;
 import org.littletonrobotics.junction.AutoLogOutput;
-import org.wpilib.units.CurrentUnit;
-import org.wpilib.units.TemperatureUnit;
 import org.wpilib.units.measure.*;
-import com.ctre.phoenix6.controls.ControlRequest;
 import first.robot.Constants.KrakenRequestMode;
 
 public interface IndexIO {

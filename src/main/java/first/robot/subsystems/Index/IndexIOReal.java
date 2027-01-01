@@ -1,7 +1,5 @@
 package first.robot.subsystems.Index;
 
-import static org.wpilib.units.Units.RPM;
-
 import org.wpilib.hardware.bus.CANPort;
 
 import com.ctre.phoenix6.CANBus;
@@ -13,11 +11,7 @@ import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.ControlModeValue;
-
 import first.robot.Constants.KrakenRequestMode;
-
-import org.wpilib.units.measure.*;
 
 public class IndexIOReal implements IndexIO {
     private final VelocityTorqueCurrentFOC velocityTorqueCurrentFOC = new VelocityTorqueCurrentFOC(0.0).withSlot(0);

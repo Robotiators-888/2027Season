@@ -1,7 +1,5 @@
 package first.robot.subsystems.Index;
 
-import org.littletonrobotics.junction.AutoLogOutput;
-
 public final class IndexConstants {
 
     public static final int SkibidiRizz_CANID = 20;

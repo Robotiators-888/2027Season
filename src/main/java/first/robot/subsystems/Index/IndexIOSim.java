@@ -3,13 +3,9 @@ package first.robot.subsystems.Index;
 import static org.wpilib.units.Units.*;
 
 import org.wpilib.hardware.bus.CANPort;
-import org.wpilib.math.estimator.DCMotorBiasEstimator;
-import org.wpilib.math.numbers.N1;
-import org.wpilib.math.numbers.N2;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
 import org.wpilib.simulation.DCMotorSim;
-import org.wpilib.simulation.LinearSystemSim;
 import org.wpilib.system.RobotController;
 
 import com.ctre.phoenix6.CANBus;
