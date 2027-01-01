@@ -8,12 +8,20 @@ import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
+import org.wpilib.datalog.DataLogWriter;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.framework.TimedRobot;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.hardware.power.PowerDistribution;
+import org.wpilib.hardware.power.PowerDistribution.ModuleType;
 
 import com.ctre.phoenix6.HootAutoReplay;
 import com.ctre.phoenix6.HootReplay;
 
+import first.robot.utils.FullSubsystem;
+
 public class Robot extends LoggedRobot {
-    @SuppressWarnings("unused")
+    // @SuppressWarnings("unused")
     private final HootReplay replay = new HootReplay("./logs/example.hoot");
 
     private Command autonomousCommand;
@@ -31,6 +39,13 @@ public class Robot extends LoggedRobot {
         if (isReal()) {
             Logger.addDataReceiver(new WPILOGWriter()); // Log to a USB stick ("/U/logs")
             Logger.addDataReceiver(new NT4Publisher()); // Publish data to NetworkTables
+            try {
+                DriverStation.startDataLog(new DataLogWriter("/U/logs"));
+            } catch (Exception e) {
+                System.out.println("Failed to start DriverStation loging, exception: " + e);
+            }
+            // Should enable this
+            Logger.enablePowerDistributionLogging(new PowerDistribution(CANPort.CAN_S0, 1, ModuleType.REV));
             Logger.setVendorLogDirectory("/home/systemcore/logs/"); // Capture vendor logs
         } else {
             setUseTiming(false); // Run as fast as possible
@@ -41,12 +56,12 @@ public class Robot extends LoggedRobot {
 
         Logger.start(); // Start logging! No more data receivers, replay sources, or metadata values may be added.
         container = new RobotContainer();
-        addPeriodic(timeAndDSReplay::update, DEFAULT_PERIOD, -0.001);
     }
 
     @Override
     public void robotPeriodic() {
         CommandScheduler.getInstance().run();
+        FullSubsystem.runAllPeriodicAfterScheduler();
     }
 
     @Override
