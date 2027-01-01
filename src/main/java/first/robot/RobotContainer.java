@@ -9,6 +9,7 @@ import org.wpilib.command2.button.RobotModeTriggers;
 import org.wpilib.command2.sysid.SysIdRoutine.Direction;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.system.DCMotor;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest.ForwardPerspectiveValue;
@@ -17,6 +18,9 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import first.robot.generated.TunerConstants;
 import first.robot.subsystems.CommandSwerveDrivetrain;
 import first.robot.subsystems.CommandSwerveDrivetrain.SysIdTarget;
+import first.robot.subsystems.Index.Index;
+import first.robot.subsystems.Index.IndexIOReal;
+import first.robot.subsystems.Index.IndexIOSim;
 
 public class RobotContainer {
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
@@ -37,8 +41,16 @@ public class RobotContainer {
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
 
+    public final Index index;
+
     public RobotContainer() {
         drivetrain.registerTelemetry(logger::telemeterize);
+        if (Robot.isSim()) {
+            index = Index.getInstance(new IndexIOSim(DCMotor.getKrakenX60Foc(1), 1.0, 0.005, false));
+        }
+        else {
+            index = Index.getInstance(new IndexIOReal());
+        }
         configureBindings();
     }
 

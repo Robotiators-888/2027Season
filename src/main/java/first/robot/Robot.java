@@ -23,7 +23,7 @@ import first.robot.utils.FullSubsystem;
 public class Robot extends LoggedRobot {
     // @SuppressWarnings("unused")
     private final HootReplay replay = new HootReplay("./logs/example.hoot");
-
+    
     private Command autonomousCommand;
     private final RobotContainer container;
 
@@ -56,6 +56,10 @@ public class Robot extends LoggedRobot {
 
         Logger.start(); // Start logging! No more data receivers, replay sources, or metadata values may be added.
         container = new RobotContainer();
+    }
+
+    public static boolean isSim() {
+        return !isReal();
     }
 
     @Override

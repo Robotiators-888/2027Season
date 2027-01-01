@@ -14,34 +14,36 @@ public interface IndexIO {
     @AutoLog
     public static class IndexIOInputs {
         public boolean connected;
-        public Angle positionRads;
-        public AngularVelocity velocityRadsPerSec;
-        public Voltage appliedVoltage;
+        public Angle position;
+        public AngularVelocity velocity;
+        public Voltage motorVoltage;
+        public Voltage supplyVoltage;
         public Current supplyCurrent;
+        public Current statorCurrent;
         public Current torqueCurrent;
-        public Temperature tempCelsius;
+        public Temperature temp;
     }
     public static class IndexIOOutputs {
         @AutoLogOutput
         public KrakenRequestMode requestMode = KrakenRequestMode.Coast;
+
         @AutoLogOutput
         public AngularVelocity velocity = RPM.of(0.0);
+
         @AutoLogOutput
         public Voltage voltage = Volts.of(0.0);
+
         @AutoLogOutput
         public double dutyCyclePercent = 0.0;
+
         @AutoLogOutput
-        public double kP; // Will default to 0.0 but should change
+        public double kP = IndexConstants.kP;
+
         @AutoLogOutput
-        public double kI = 0.0;
+        public double kI = IndexConstants.kI;
+
         @AutoLogOutput
-        public double kD = 0.0;
-        @AutoLogOutput
-        public double kS;
-        @AutoLogOutput
-        public double kV;
-        @AutoLogOutput
-        public double kA = 0.0;
+        public double kD = IndexConstants.kD;
     }
     void updateInputs(IndexIOInputs inputs);
     void applyOutputs(IndexIOOutputs outputs);
