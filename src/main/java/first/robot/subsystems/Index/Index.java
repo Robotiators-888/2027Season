@@ -19,7 +19,7 @@ public class Index extends FullSubsystem {
     /**
      * Singleton pattern provider for the index subsystem.
      *
-     * @return Single instance of the {@link SUB_Index} subsystem.
+     * @return Single instance of the {@link Index} subsystem.
      */
     public static Index getInstance(IndexIO io) {
             if (INSTANCE == null) {
