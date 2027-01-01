@@ -1,13 +1,13 @@
 package first.robot;
 
+import org.littletonrobotics.junction.LoggedRobot;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
-import org.wpilib.framework.TimedRobot;
 
 import com.ctre.phoenix6.HootAutoReplay;
 import com.ctre.phoenix6.HootReplay;
 
-public class Robot extends TimedRobot {
+public class Robot extends LoggedRobot {
     @SuppressWarnings("unused")
     private final HootReplay replay = new HootReplay("./logs/example.hoot");
 
@@ -21,6 +21,7 @@ public class Robot extends TimedRobot {
         .withJoystickReplay();
 
     public Robot() {
+
         container = new RobotContainer();
         addPeriodic(timeAndDSReplay::update, DEFAULT_PERIOD, -0.001);
     }
