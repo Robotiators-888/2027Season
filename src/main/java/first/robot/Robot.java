@@ -1,6 +1,11 @@
 package first.robot;
 
+import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
+import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.networktables.NT4Publisher;
+import org.littletonrobotics.junction.wpilog.WPILOGReader;
+import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 
@@ -21,8 +26,8 @@ public class Robot extends LoggedRobot {
         .withJoystickReplay();
 
     public Robot() {
-        Logger.recordMetadata("ProjectName", "MyProject"); // Set a metadata value
-        
+        Logger.recordMetadata("ProjectName", "2027Season"); // Set a metadata value
+
         if (isReal()) {
             Logger.addDataReceiver(new WPILOGWriter()); // Log to a USB stick ("/U/logs")
             Logger.addDataReceiver(new NT4Publisher()); // Publish data to NetworkTables
@@ -33,7 +38,7 @@ public class Robot extends LoggedRobot {
             Logger.setReplaySource(new WPILOGReader(logPath)); // Read replay log
             Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")).withNoCompression()); // Save outputs to a new log
         }
-        
+
         Logger.start(); // Start logging! No more data receivers, replay sources, or metadata values may be added.
         container = new RobotContainer();
         addPeriodic(timeAndDSReplay::update, DEFAULT_PERIOD, -0.001);
