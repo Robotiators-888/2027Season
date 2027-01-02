@@ -1,5 +1,8 @@
 package first.robot;
 
+import com.ctre.phoenix6.HootAutoReplay;
+import com.ctre.phoenix6.HootReplay;
+import first.robot.utils.FullSubsystem;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
@@ -13,111 +16,117 @@ import org.wpilib.driverstation.DriverStation;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.hardware.power.PowerDistribution;
 import org.wpilib.hardware.power.PowerDistribution.ModuleType;
-
-import com.ctre.phoenix6.HootAutoReplay;
-import com.ctre.phoenix6.HootReplay;
-
-import first.robot.utils.FullSubsystem;
+import org.wpilib.tunable.Tunables;
 
 public class Robot extends LoggedRobot {
-    // @SuppressWarnings("unused")
-    private final HootReplay replay = new HootReplay("./logs/example.hoot");
-    
-    private Command autonomousCommand;
-    private final RobotContainer container;
+        // @SuppressWarnings("unused")
+        private final HootReplay replay = new HootReplay("./logs/example.hoot");
 
-    /* log and replay timestamp and Driver Station data */
-    private final HootAutoReplay timeAndDSReplay = new HootAutoReplay()
-        .withTimestampReplay()
-        .withDriverStationReplay()
-        .withJoystickReplay();
+        private Command autonomousCommand;
+        private final RobotContainer container;
 
-    public Robot() {
-        Logger.recordMetadata("ProjectName", "2027Season"); // Set a metadata value
+        /* log and replay timestamp and Driver Station data */
+        private final HootAutoReplay timeAndDSReplay = new HootAutoReplay()
+                                                           .withTimestampReplay()
+                                                           .withDriverStationReplay()
+                                                           .withJoystickReplay();
 
-        if (isReal()) {
-            Logger.addDataReceiver(new WPILOGWriter()); // Log to a USB stick ("/U/logs")
-            Logger.addDataReceiver(new NT4Publisher()); // Publish data to NetworkTables
-            try {
-                DriverStation.startDataLog(new DataLogWriter("/U/logs"));
-            } catch (Exception e) {
-                System.out.println("Failed to start DriverStation loging, exception: " + e);
-            }
-            // Should enable this
-            Logger.enablePowerDistributionLogging(new PowerDistribution(CANPort.CAN_S0, 1, ModuleType.REV));
-            Logger.setVendorLogDirectory("/home/systemcore/logs/"); // Capture vendor logs
-        } else {
-            setUseTiming(false); // Run as fast as possible
-            String logPath = LogFileUtil.findReplayLog(); // Pull the replay log from AdvantageScope (or prompt the user)
-            Logger.setReplaySource(new WPILOGReader(logPath)); // Read replay log
-            Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")).withNoCompression()); // Save outputs to a new log
+        public Robot() {
+                Logger.recordMetadata("ProjectName", "2027Season"); // Set a metadata value
+
+                if (isReal()) {
+                        Logger.addDataReceiver(
+                            new WPILOGWriter()); // Log to a USB stick ("/U/logs")
+                        Logger.addDataReceiver(new NT4Publisher()); // Publish data to NetworkTables
+                        try {
+                                DriverStation.startDataLog(new DataLogWriter("/U/logs"));
+                        } catch (Exception e) {
+                                System.out.println(
+                                    "Failed to start DriverStation loging, exception: " + e);
+                        }
+                        // Should enable this
+                        Logger.enablePowerDistributionLogging(
+                            new PowerDistribution(CANPort.CAN_S0, 1, ModuleType.REV));
+                        Logger.setVendorLogDirectory(
+                            "/home/systemcore/logs/"); // Capture vendor logs
+                } else {
+                        setUseTiming(false); // Run as fast as possible
+                        String logPath =
+                            LogFileUtil.findReplayLog(); // Pull the replay log from AdvantageScope
+                                                         // (or prompt the user)
+                        Logger.setReplaySource(new WPILOGReader(logPath)); // Read replay log
+                        Logger.addDataReceiver(
+                            new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim"))
+                                .withNoCompression()); // Save outputs to a new log
+                }
+
+                Logger.start(); // Start logging! No more data receivers, replay sources, or
+                                // metadata values may be added.
+                container = new RobotContainer();
+                Tunables.publishBoolean("Is Sim", () -> Robot.isSim(), (_)->{});
         }
 
-        Logger.start(); // Start logging! No more data receivers, replay sources, or metadata values may be added.
-        container = new RobotContainer();
-    }
-
-    public static boolean isSim() {
-        return !isReal();
-    }
-
-    @Override
-    public void robotPeriodic() {
-        CommandScheduler.getInstance().run();
-        FullSubsystem.runAllPeriodicAfterScheduler();
-    }
-
-    @Override
-    public void disabledStart() {}
-
-    @Override
-    public void disabledPeriodic() {}
-
-    @Override
-    public void disabledEnd() {}
-
-    @Override
-    public void autonomousStart() {
-        autonomousCommand = container.getAutonomousCommand();
-
-        if (autonomousCommand != null) {
-            CommandScheduler.getInstance().schedule(autonomousCommand);
+        public static boolean isSim() {
+                return !isReal();
         }
-    }
 
-    @Override
-    public void autonomousPeriodic() {}
-
-    @Override
-    public void autonomousEnd() {}
-
-    @Override
-    public void teleopStart() {
-        if (autonomousCommand != null) {
-            CommandScheduler.getInstance().cancel(autonomousCommand);
+        @Override
+        public void robotPeriodic() {
+                CommandScheduler.getInstance().run();
+                FullSubsystem.runAllPeriodicAfterScheduler();
         }
-    }
 
-    @Override
-    public void teleopPeriodic() {}
+        @Override
+        public void disabledStart() {}
 
-    @Override
-    public void teleopEnd() {}
+        @Override
+        public void disabledPeriodic() {}
 
-    @Override
-    public void utilityStart() {
-        CommandScheduler.getInstance().cancelAll();
-    }
+        @Override
+        public void disabledEnd() {}
 
-    @Override
-    public void utilityPeriodic() {}
+        @Override
+        public void autonomousStart() {
+                autonomousCommand = container.getAutonomousCommand();
 
-    @Override
-    public void utilityEnd() {}
+                if (autonomousCommand != null) {
+                        CommandScheduler.getInstance().schedule(autonomousCommand);
+                }
+        }
 
-    @Override
-    public void simulationStart() {}
+        @Override
+        public void autonomousPeriodic() {}
 
-    @Override
-    public void simulationPeriodic() {}
+        @Override
+        public void autonomousEnd() {}
+
+        @Override
+        public void teleopStart() {
+                if (autonomousCommand != null) {
+                        CommandScheduler.getInstance().cancel(autonomousCommand);
+                }
+        }
+
+        @Override
+        public void teleopPeriodic() {}
+
+        @Override
+        public void teleopEnd() {}
+
+        @Override
+        public void utilityStart() {
+                CommandScheduler.getInstance().cancelAll();
+        }
+
+        @Override
+        public void utilityPeriodic() {}
+
+        @Override
+        public void utilityEnd() {}
+
+        @Override
+        public void simulationStart() {}
+
+        @Override
+        public void simulationPeriodic() {}
 }

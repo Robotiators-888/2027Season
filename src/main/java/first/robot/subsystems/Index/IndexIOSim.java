@@ -2,70 +2,187 @@ package first.robot.subsystems.Index;
 
 import static org.wpilib.units.Units.*;
 
+import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.CoastOut;
+import com.ctre.phoenix6.controls.DutyCycleOut;
+import com.ctre.phoenix6.controls.StaticBrake;
+import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
+import com.ctre.phoenix6.controls.VelocityVoltage;
+import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.sim.ChassisReference;
+import com.ctre.phoenix6.sim.TalonFXSimState;
+import first.robot.Constants.KrakenRequestMode;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
+import org.wpilib.simulation.BatterySim;
 import org.wpilib.simulation.DCMotorSim;
+import org.wpilib.simulation.SystemcoreSim;
 import org.wpilib.system.RobotController;
 
-import com.ctre.phoenix6.CANBus;
-import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.sim.TalonFXSimState;
-
-import first.robot.Constants.KrakenRequestMode;
-
-
 public class IndexIOSim implements IndexIO {
-    private final TalonFX m_motor = new TalonFX(1, new CANBus(CANPort.CAN_D13));
-    private final TalonFXSimState m_motorSim = m_motor.getSimState();
-    private final DCMotorSim motor;
-    private final DCMotor motorModel;
+        private final VelocityTorqueCurrentFOC velocityTorqueCurrentFOC =
+            new VelocityTorqueCurrentFOC(0.0).withSlot(0);
+        private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
+        private final VelocityVoltage velocityRequest =
+            new VelocityVoltage(0).withEnableFOC(true).withSlot(0);
+        private final DutyCycleOut dutyCycleRequest = new DutyCycleOut(0).withEnableFOC(true);
+        private final CoastOut coastRequest = new CoastOut();
+        private final StaticBrake brakeRequest = new StaticBrake();
+        private final TalonFX m_motor = new TalonFX(1, new CANBus(CANPort.CAN_D13));
+        private final TalonFXConfiguration m_motorConfig = new TalonFXConfiguration();
+        private final TalonFXSimState m_motorSim = m_motor.getSimState();
+        private final DCMotorSim m_physicsSim;
+        private final DCMotor motorModel;
+        private final double gearRatio;
 
-    public IndexIOSim(DCMotor motorModel, double reduction, double moi, boolean hasFollower) {
-        this.motor = new DCMotorSim(Models.angularPositionFromSysId(IndexConstants.kV, IndexConstants.kA), motorModel);
-        this.motorModel = motorModel;
-    }
+        private double PastkP = -1.0;
+        private double PastkI = -1.0;
+        private double PastkD = -1.0;
 
-    @Override
-    public void updateInputs(IndexIOInputs inputs) {
-        inputs.connected = true; // How can a virtual motor be disconnected
-        inputs.motorVoltage = Volts.of(motor.getInputVoltage());
-        inputs.position = Radians.of(motor.getAngularPosition());
-        inputs.supplyCurrent = Amps.of(motor.getSupplyCurrent());
-        inputs.statorCurrent = Amps.of(motor.getMotorCurrent());
-        inputs.torqueCurrent = Amps.of(motor.getMotorCurrent());
-        inputs.supplyVoltage = Volts.of(RobotController.getBatteryVoltage());
-        inputs.temp = Celsius.of(25.0); // Want to simulate this. Too bad, perfect simulation (made by AI) takes 250 lines lol. WE aren't understanding and writing all that
-    }
-
-    @Override
-    public void applyOutputs(IndexIOOutputs outputs) {
-        switch (outputs.requestMode) {
-            case KrakenRequestMode.VelocityVoltage:
-                motor.setAngularVelocity(outputs.velocity.in(RadiansPerSecond));
-                break;
-            case KrakenRequestMode.VelocityTorqueCurrentFOC:
-                motor.setAngularVelocity(outputs.velocity.in(RadiansPerSecond));
-                break;
-            case KrakenRequestMode.DutyCycle:
-                motor.setInputVoltage(outputs.dutyCyclePercent*RobotController.getBatteryVoltage());
-                break;
-            case KrakenRequestMode.VoltageOut:
-                motor.setInputVoltage(outputs.voltage.in(Volts));
-                break;
-            case KrakenRequestMode.Brake:
-                motor.setAngularVelocity(0.0);
-                break;
-            case KrakenRequestMode.Coast:
-                motor.setAngularVelocity(0.0);
-                break;
+        public IndexIOSim(DCMotor motorModel, double gearRatio, double moi, boolean hasFollower) {
+                this.m_physicsSim = new DCMotorSim(
+                    Models.angularPositionFromSysId(IndexConstants.kV, IndexConstants.kA),
+                    motorModel);
+                this.motorModel = motorModel;
+                this.gearRatio = gearRatio;
+                configureMotor();
+                initSimulation();
         }
 
-            // indexConfig.Slot0.kP = outputs.kP;
-            // indexConfig.Slot0.kI = outputs.kI;
-            // indexConfig.Slot0.kD = outputs.kD;
-            // SkibidiRizz.getConfigurator().apply(indexConfig);
-    }
+        private void configureMotor() {
+                m_motorConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
+                m_motorConfig.CurrentLimits.SupplyCurrentLimit = IndexConstants.kSupplyCurrentLimit;
+                m_motorConfig.CurrentLimits.SupplyCurrentLowerLimit =
+                    IndexConstants.kSupplyCurrentLowerLimit;
+                m_motorConfig.CurrentLimits.SupplyCurrentLowerTime =
+                    IndexConstants.kSupplyCurrentLowerTime;
+                m_motorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+                m_motorConfig.CurrentLimits.StatorCurrentLimit = 800;
+                m_motorConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+                m_motorConfig.Slot0.kS = IndexConstants.kS;
+                m_motorConfig.Slot0.kV = IndexConstants.kV;
+                m_motorConfig.Slot0.kA = IndexConstants.kA;
+                m_motorConfig.Slot0.kP = IndexConstants.kP;
+                m_motorConfig.Slot0.kI = IndexConstants.kI;
+                m_motorConfig.Slot0.kD = IndexConstants.kD;
+                m_motor.getConfigurator().apply(m_motorConfig);
+                m_motor.setPosition(0);
+        }
+
+        private void initSimulation() {
+            m_motorSim.Orientation = ChassisReference.CounterClockwise_Positive;
+            m_motorSim.setMotorType(TalonFXSimState.MotorType.KrakenX60);
+        }
+
+        @Override
+        public void updateInputs(IndexIOInputs inputs) {
+                updateSimulation();
+                // inputs.connected = true; // How can a virtual motor be disconnected
+                // inputs.motorVoltage = Volts.of(m_physicsSim.getInputVoltage());
+                // inputs.position = Radians.of(m_physicsSim.getAngularPosition());
+                // inputs.supplyCurrent = Amps.of(m_physicsSim.getSupplyCurrent());
+                // inputs.statorCurrent = Amps.of(m_physicsSim.getMotorCurrent());
+                // inputs.torqueCurrent = Amps.of(m_physicsSim.getMotorCurrent());
+                // inputs.supplyVoltage = Volts.of(RobotController.getBatteryVoltage()); // Robot controller may be for real and not simulated systemcore
+                // inputs.temp = Celsius.of(
+                //     25.0); // Want to simulate this. Too bad, perfect simulation (made by AI) takes 250 lines lol. WE(Sidh) aren't understanding and writing all that
+                inputs.connected = m_motor.isConnected();
+                inputs.position = m_motor.getPosition().getValue();
+                inputs.velocity = m_motor.getVelocity().getValue();
+                inputs.motorVoltage = m_motor.getMotorVoltage().getValue();
+                inputs.supplyVoltage = m_motor.getSupplyVoltage().getValue();
+                inputs.supplyCurrent = m_motor.getSupplyCurrent().getValue();
+                inputs.torqueCurrent = m_motor.getTorqueCurrent().getValue();
+                inputs.temp = m_motor.getDeviceTemp().getValue();
+        }
+
+        @Override
+        public void applyOutputs(IndexIOOutputs outputs) {
+                // switch (outputs.requestMode) {
+                //         case KrakenRequestMode.VelocityVoltage:
+                //                 m_physicsSim.setAngularVelocity(outputs.velocity.in(RadiansPerSecond));
+                //                 break;
+                //         case KrakenRequestMode.VelocityTorqueCurrentFOC:
+                //                 m_physicsSim.setAngularVelocity(outputs.velocity.in(RadiansPerSecond));
+                //                 break;
+                //         case KrakenRequestMode.DutyCycle:
+                //                 m_physicsSim.setInputVoltage(
+                //                     outputs.dutyCyclePercent * RobotController.getBatteryVoltage());
+                //                 break;
+                //         case KrakenRequestMode.VoltageOut:
+                //                 m_physicsSim.setInputVoltage(outputs.voltage.in(Volts));
+                //                 break;
+                //         case KrakenRequestMode.Brake:
+                //                 m_physicsSim.setAngularVelocity(0.0);
+                //                 break;
+                //         case KrakenRequestMode.Coast:
+                //                 m_physicsSim.setAngularVelocity(0.0);
+                //                 break;
+                // }
+                // indexConfig.Slot0.kP = outputs.kP;
+                // indexConfig.Slot0.kI = outputs.kI;
+                // indexConfig.Slot0.kD = outputs.kD;
+                // SkibidiRizz.getConfigurator().apply(indexConfig);
+                switch (outputs.requestMode) {
+                        case KrakenRequestMode.VelocityVoltage:
+                                m_motor.setControl(
+                                    velocityRequest.withVelocity(outputs.velocity));
+                                break;
+                        case KrakenRequestMode.VelocityTorqueCurrentFOC:
+                                m_motor.setControl(
+                                    velocityTorqueCurrentFOC.withVelocity(outputs.velocity));
+                                break;
+                        case KrakenRequestMode.DutyCycle:
+                                m_motor.setControl(
+                                    dutyCycleRequest.withOutput(outputs.dutyCyclePercent));
+                                break;
+                        case KrakenRequestMode.VoltageOut:
+                                m_motor.setControl(voltageRequest.withOutput(outputs.voltage));
+                                break;
+                        case KrakenRequestMode.Brake:
+                                m_motor.setControl(brakeRequest);
+                                break;
+                        case KrakenRequestMode.Coast:
+                                m_motor.setControl(coastRequest);
+                                break;
+                }
+
+                if (PastkP != outputs.kP || PastkI != outputs.kI || PastkD != outputs.kD) {
+                        m_motorConfig.Slot0.kP = outputs.kP;
+                        m_motorConfig.Slot0.kI = outputs.kI;
+                        m_motorConfig.Slot0.kD = outputs.kD;
+                        m_motor.getConfigurator().apply(m_motorConfig);
+                }
+
+                PastkP = outputs.kP;
+                PastkI = outputs.kI;
+                PastkD = outputs.kD;
+        }
+
+        private void updateSimulation() {
+          // 1. Update battery voltage sag from simulated current draw
+          SystemcoreSim.setVInVoltage(
+              // BatterySim.calculateDefaultBatteryLoadedVoltage(m_physicsSim.getCurrentDrawAmps())
+              BatterySim.calculateDefaultBatteryLoadedVoltage(m_physicsSim.getSupplyCurrent())
+          );
+          m_motorSim.setSupplyVoltage(RobotController.getBatteryVoltage());
+
+          // 2. Read applied motor voltage (handles Voltage, Velocity, MotionMagic, and TorqueCurrentFOC)
+          var appliedVoltage = m_motorSim.getMotorVoltageMeasure();
+
+          // 3. Step the physics model forward by 20 ms
+          m_physicsSim.setInputVoltage(appliedVoltage.in(Volts));
+          m_physicsSim.update(0.020);
+
+          // 4. Feed pre-gearbox rotor kinematics back into TalonFXSimState
+          // Note: TalonFXSimState ALWAYS expects raw rotor units, even when SensorToMechanismRatio is set!
+          m_motorSim.setRawRotorPosition(Radians.of(m_physicsSim.getAngularPosition()).times(gearRatio));
+          m_motorSim.setRotorVelocity(RadiansPerSecond.of(m_physicsSim.getAngularVelocity()).times(gearRatio));
+        }
 }
 
 /*

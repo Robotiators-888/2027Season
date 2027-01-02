@@ -16,11 +16,13 @@ import com.ctre.phoenix6.controls.*;
  * constants are needed, to reduce verbosity.
  */
 public final class Constants {
-
         /**
-         * This enum represents different ways a Kraken motor can be commanded (Used for IO interface pattern outputs).
-         * {@link #VelocityVoltage}: Commands the motor using a {@link VelocityVoltage} request with FOC.
-         * {@link #VelocityTorqueCurrentFOC}: Commands the motor using a {@link VelocityTorqueCurrentFOC} request.
+         * This enum represents different ways a Kraken motor can be commanded (Used for IO
+         * interface pattern outputs).
+         * {@link #VelocityVoltage}: Commands the motor using a {@link VelocityVoltage} request with
+         * FOC.
+         * {@link #VelocityTorqueCurrentFOC}: Commands the motor using a {@link
+         * VelocityTorqueCurrentFOC} request.
          * {@link #DutyCycle}: Commands the motor using a {@link DutyCycle} request with FOC.
          * {@link #VoltageOut}: Commands the motor using a {@link VoltageOut} request with FOC.
          * {@link #Brake}: Commands the motor using a {@link StaticBrake} request.
@@ -42,11 +44,9 @@ public final class Constants {
                 public static final double kDriveDeadband = 0.1;
         }
 
-
         /** Standard field measurements in meters */
         public static final class Field {
-                public static final double fieldLength = 1653.2 / 100.0; 
-                public static final double fieldWidth = 800.1 / 100.0; 
+                public static final double fieldLength = 1653.2 / 100.0;
+                public static final double fieldWidth = 800.1 / 100.0;
         }
-
 }
