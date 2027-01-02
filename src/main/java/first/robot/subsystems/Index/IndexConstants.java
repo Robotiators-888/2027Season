@@ -16,6 +16,6 @@ public final class IndexConstants {
         public static final double kD = 0.0;
 
         public static final double kS = 0.0;
-        public static final double kV = 0.0;
+        public static final double kV = 3.0;
         public static final double kA = 1.0; // This value must not be zero for sim
 }

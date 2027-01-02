@@ -43,7 +43,7 @@ public class IndexIOSim implements IndexIO {
         private double PastkI = -1.0;
         private double PastkD = -1.0;
 
-        public IndexIOSim(DCMotor motorModel, double gearRatio, double moi, boolean hasFollower) {
+        public IndexIOSim(DCMotor motorModel, double gearRatio) {
                 this.m_physicsSim = new DCMotorSim(
                     Models.angularPositionFromSysId(IndexConstants.kV, IndexConstants.kA),
                     motorModel);

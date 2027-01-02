@@ -57,7 +57,7 @@ public class RobotContainer {
                                 break;
                         case Mode.SIM:
                                 index = Index.getInstance(
-                                    new IndexIOSim(DCMotor.getKrakenX60Foc(1), 1.0, 0.005, false));
+                                    new IndexIOSim(DCMotor.getKrakenX60Foc(1), 0.005));
                                 break;
                         case Mode.REPLAY:
                                 index = Index.getInstance(new IndexIOBlank());
