@@ -81,23 +81,25 @@ public class IndexIOSim implements IndexIO {
         @Override
         public void updateInputs(IndexIOInputs inputs) {
                 updateSimulation();
-                // inputs.connected = true; // How can a virtual motor be disconnected
-                // inputs.motorVoltage = Volts.of(m_physicsSim.getInputVoltage());
-                // inputs.position = Radians.of(m_physicsSim.getAngularPosition());
-                // inputs.supplyCurrent = Amps.of(m_physicsSim.getSupplyCurrent());
-                // inputs.statorCurrent = Amps.of(m_physicsSim.getMotorCurrent());
-                // inputs.torqueCurrent = Amps.of(m_physicsSim.getMotorCurrent());
-                // inputs.supplyVoltage = Volts.of(RobotController.getBatteryVoltage()); // Robot controller may be for real and not simulated systemcore
-                // inputs.temp = Celsius.of(
-                //     25.0); // Want to simulate this. Too bad, perfect simulation (made by AI) takes 250 lines lol. WE(Sidh) aren't understanding and writing all that
-                inputs.connected = m_motor.isConnected();
-                inputs.position = m_motor.getPosition().getValue();
-                inputs.velocity = m_motor.getVelocity().getValue();
-                inputs.motorVoltage = m_motor.getMotorVoltage().getValue();
-                inputs.supplyVoltage = m_motor.getSupplyVoltage().getValue();
-                inputs.supplyCurrent = m_motor.getSupplyCurrent().getValue();
-                inputs.torqueCurrent = m_motor.getTorqueCurrent().getValue();
-                inputs.temp = m_motor.getDeviceTemp().getValue();
+                inputs.connected = true; // How can a virtual motor be disconnected
+                inputs.position = Radians.of(m_physicsSim.getAngularPosition());
+                inputs.velocity = RadiansPerSecond.of(m_physicsSim.getAngularVelocity());
+                inputs.motorVoltage = Volts.of(m_physicsSim.getInputVoltage());
+                inputs.supplyVoltage = Volts.of(RobotController.getBatteryVoltage()); // Robot controller may be for real and not simulated systemcore
+                inputs.supplyCurrent = Amps.of(m_physicsSim.getSupplyCurrent());
+                inputs.statorCurrent = Amps.of(m_physicsSim.getMotorCurrent());
+                inputs.torqueCurrent = Amps.of(m_physicsSim.getMotorCurrent());
+                inputs.temp = Celsius.of(
+                    25.0); // Want to simulate this. Too bad, perfect simulation (made by AI) takes 250 lines lol. WE(Sidh) aren't understanding and writing all that
+                // inputs.connected = m_motor.isConnected();
+                // inputs.position = m_motor.getPosition().getValue();
+                // inputs.velocity = m_motor.getVelocity().getValue();
+                // inputs.motorVoltage = m_motor.getMotorVoltage().getValue();
+                // inputs.supplyVoltage = m_motor.getSupplyVoltage().getValue();
+                // inputs.supplyCurrent = m_motor.getSupplyCurrent().getValue();
+                // inputs.statorCurrent = m_motor.getStatorCurrent().getValue();
+                // inputs.torqueCurrent = m_motor.getTorqueCurrent().getValue();
+                // inputs.temp = m_motor.getDeviceTemp().getValue();
         }
 
         @Override

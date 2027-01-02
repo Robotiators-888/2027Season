@@ -59,6 +59,7 @@ public class IndexIOReal implements IndexIO {
                 inputs.motorVoltage = IndexMotor.getMotorVoltage().getValue();
                 inputs.supplyVoltage = IndexMotor.getSupplyVoltage().getValue();
                 inputs.supplyCurrent = IndexMotor.getSupplyCurrent().getValue();
+                inputs.statorCurrent = IndexMotor.getStatorCurrent().getValue();
                 inputs.torqueCurrent = IndexMotor.getTorqueCurrent().getValue();
                 inputs.temp = IndexMotor.getDeviceTemp().getValue();
         }// Help I cant undo. Is it fixed? What did u do?
