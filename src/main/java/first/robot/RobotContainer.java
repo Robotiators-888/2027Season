@@ -9,6 +9,7 @@ import first.robot.generated.TunerConstants;
 import first.robot.subsystems.CommandSwerveDrivetrain;
 import first.robot.subsystems.CommandSwerveDrivetrain.SysIdTarget;
 import first.robot.subsystems.Index.Index;
+import first.robot.subsystems.Index.IndexIOBlank;
 import first.robot.subsystems.Index.IndexIOReal;
 import first.robot.subsystems.Index.IndexIOSim;
 import org.wpilib.command2.Command;
@@ -20,6 +21,7 @@ import org.wpilib.command2.sysid.SysIdRoutine.Direction;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.system.DCMotor;
+import first.robot.Robot.Mode;
 
 public class RobotContainer {
         private double MaxSpeed = 1.0
@@ -49,11 +51,19 @@ public class RobotContainer {
 
         public RobotContainer() {
                 drivetrain.registerTelemetry(logger::telemeterize);
-                if (Robot.isSim()) {
-                        index = Index.getInstance(
-                            new IndexIOSim(DCMotor.getKrakenX60Foc(1), 1.0, 0.005, false));
-                } else {
-                        index = Index.getInstance(new IndexIOReal());
+                switch (Robot.getMode()) {
+                        case Mode.REAL:
+                                index = Index.getInstance(new IndexIOReal());
+                                break;
+                        case Mode.SIM:
+                                index = Index.getInstance(
+                                    new IndexIOSim(DCMotor.getKrakenX60Foc(1), 1.0, 0.005, false));
+                                break;
+                        case Mode.REPLAY:
+                                index = Index.getInstance(new IndexIOBlank());
+                                break;
+                        default:
+                            index = null; // Impossible state
                 }
                 configureBindings();
         }

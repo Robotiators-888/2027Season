@@ -24,7 +24,7 @@ import org.wpilib.units.measure.*;
  * Interface that provides a way for {@link Index} to interact with different motor backend
  * implementations
  */
-// @GenerateBlank // May want to add according to docs but may not need due to having a sim implementation
+@GenerateBlank
 public interface IndexIO {
         @AutoLog
         public static class IndexIOInputs {
