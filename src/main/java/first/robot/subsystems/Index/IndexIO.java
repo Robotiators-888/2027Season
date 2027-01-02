@@ -39,7 +39,7 @@ public interface IndexIO {
                 public Temperature temp;
         }
         public static class IndexIOOutputs {
-                @AutoLogOutput public KrakenRequestMode requestMode = KrakenRequestMode.Coast;
+                @AutoLogOutput public KrakenRequestMode requestMode = IndexConstants.kDefaultRequestMode;
 
                 @AutoLogOutput public AngularVelocity velocity = RPM.of(0.0);
 
