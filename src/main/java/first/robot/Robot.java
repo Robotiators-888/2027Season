@@ -23,16 +23,16 @@ import org.wpilib.tunable.Tunables;
 
 public class Robot extends LoggedRobot {
         // @SuppressWarnings("unused")
-        private final HootReplay replay = new HootReplay("./logs/example.hoot");
+        // private final HootReplay replay = new HootReplay("./logs/example.hoot");
 
         private Command autonomousCommand;
         private final RobotContainer container;
 
         /* log and replay timestamp and Driver Station data */
-        private final HootAutoReplay timeAndDSReplay = new HootAutoReplay()
-                                                           .withTimestampReplay()
-                                                           .withDriverStationReplay()
-                                                           .withJoystickReplay();
+        // private final HootAutoReplay timeAndDSReplay = new HootAutoReplay()
+                                                        //    .withTimestampReplay()
+                                                        //    .withDriverStationReplay()
+                                                        //    .withJoystickReplay();
 
         public Robot() {
                 Logger.recordMetadata("ProjectName", "2027Season"); // Set a metadata value
@@ -41,12 +41,12 @@ public class Robot extends LoggedRobot {
                         Logger.addDataReceiver(
                             new WPILOGWriter()); // Log to a USB stick ("/U/logs")
                         Logger.addDataReceiver(new NT4Publisher()); // Publish data to NetworkTables
-                        try {
-                                DriverStation.startDataLog(new DataLogWriter("/U/logs"));
-                        } catch (Exception e) {
-                                System.out.println(
-                                    "Failed to start DriverStation loging, exception: " + e);
-                        }
+                        // try {
+                                // DriverStation.startDataLog(new DataLogWriter("/U/logs"));
+                        // } catch (Exception e) {
+                                // System.out.println(
+                                    // "Failed to start DriverStation loging, exception: " + e);
+                        // }
                         // Should enable this
                         Logger.enablePowerDistributionLogging(
                             new PowerDistribution(CANPort.CAN_S0, 1, ModuleType.REV));
@@ -55,21 +55,22 @@ public class Robot extends LoggedRobot {
                 } else {
                         Logger.addDataReceiver(new NT4Publisher()); // Publish data to NetworkTables
                         // setUseTiming(false); // Run as fast as possible
-                        String logPath =
-                            LogFileUtil.findReplayLog(); // Pull the replay log from AdvantageScope
+                        // String logPath =
+                            // LogFileUtil.findReplayLog(); // Pull the replay log from AdvantageScope
                                                          // (or prompt the user)
-                        Logger.setReplaySource(new WPILOGReader(logPath)); // Read replay log
-                        Logger.addDataReceiver(
-                            new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim"))
-                                .withNoCompression()); // Save outputs to a new log
-                        DataLogManager.start();
-                        DriverStation.startDataLog(DataLogManager.getLog());
+                        // Logger.setReplaySource(new WPILOGReader(logPath)); // Read replay log
+                        // Logger.addDataReceiver(
+                            // new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim"))
+                                // .withNoCompression()); // Save outputs to a new log
+                        // DataLogManager.start();
+                        // DriverStation.startDataLog(DataLogManager.getLog());
                 }
                 Logger.start(); // Start logging! No more data receivers, replay sources, or
                                 // metadata values may be added.
                 SignalLogger.start();
-                container = new RobotContainer();
                 Tunables.publishBoolean("IsSim", () -> Robot.isSim(), (_)->{});
+                Logger.recordOutput("Test", true);
+                container = new RobotContainer();
         }
 
         public static boolean isSim() {
