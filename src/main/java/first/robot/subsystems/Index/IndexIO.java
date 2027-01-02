@@ -18,6 +18,7 @@ import org.wpilib.units.measure.*;
     The outputs class can optionally include the @AutoLogOutput on some of its fields to log them as well (e.g. the target rpm/position).
     The updateInputs method should be implemented so that it fetches data from motors and updates the parameter accordingly (getting the position, velocity, current, etc and updating the fields of the parameter accordingly).
     The applyOutputs method should be implemented so that it commands motors according to what the parameter specifies (setting the rpm/position of the motor according to the data in the parameter).
+    The @GenerateBlank annotation creates a blank implementation of the interface with the name of the interface and "Blank" at the end (useful for replay mode)
 */
 
 /**

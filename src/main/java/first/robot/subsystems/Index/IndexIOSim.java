@@ -90,7 +90,7 @@ public class IndexIOSim implements IndexIO {
                 inputs.statorCurrent = Amps.of(m_physicsSim.getMotorCurrent());
                 inputs.torqueCurrent = Amps.of(m_physicsSim.getMotorCurrent());
                 inputs.temp = Celsius.of(
-                    25.0); // Want to simulate this. Too bad, perfect simulation (made by AI) takes 250 lines lol. WE(Sidh) aren't understanding and writing all that
+                    25.0); // Want to simulate this? Too bad, perfect simulation (made by AI) takes 250 lines lol. WE(Sidh) aren't understanding and writing all that
                 // inputs.connected = m_motor.isConnected();
                 // inputs.position = m_motor.getPosition().getValue();
                 // inputs.velocity = m_motor.getVelocity().getValue();
