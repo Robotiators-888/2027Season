@@ -1,7 +1,5 @@
 package first.robot;
 
-import com.ctre.phoenix6.HootAutoReplay;
-import com.ctre.phoenix6.HootReplay;
 import com.ctre.phoenix6.SignalLogger;
 
 import first.robot.utils.FullSubsystem;
@@ -13,17 +11,11 @@ import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
-import org.wpilib.datalog.DataLogWriter;
-import org.wpilib.driverstation.DriverStation;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.hardware.power.PowerDistribution;
 import org.wpilib.hardware.power.PowerDistribution.ModuleType;
-import org.wpilib.system.DataLogManager;
-import org.wpilib.tunable.Tunables;
 
 public class Robot extends LoggedRobot {
-        // @SuppressWarnings("unused")
-        // private final HootReplay replay = new HootReplay("./logs/example.hoot");
         public enum Mode {
             REAL,
             SIM,
@@ -40,12 +32,6 @@ public class Robot extends LoggedRobot {
 
         private Command autonomousCommand;
         private final RobotContainer container;
-
-        /* log and replay timestamp and Driver Station data */
-        // private final HootAutoReplay timeAndDSReplay = new HootAutoReplay()
-                                                        //    .withTimestampReplay()
-                                                        //    .withDriverStationReplay()
-                                                        //    .withJoystickReplay();
 
         public Robot() {
                 Logger.recordMetadata("ProjectName", "2027Season"); // Set a metadata value
