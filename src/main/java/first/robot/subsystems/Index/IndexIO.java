@@ -5,6 +5,7 @@ import static org.wpilib.units.Units.*;
 import first.robot.Constants.KrakenRequestMode;
 import org.littletonrobotics.junction.AutoLog;
 import org.littletonrobotics.junction.AutoLogOutput;
+import org.littletonrobotics.junction.GenerateBlank;
 import org.wpilib.units.measure.*;
 
 /*
@@ -23,6 +24,7 @@ import org.wpilib.units.measure.*;
  * Interface that provides a way for {@link Index} to interact with different motor backend
  * implementations
  */
+// @GenerateBlank // May want to add according to docs but may not need due to having a sim implementation
 public interface IndexIO {
         @AutoLog
         public static class IndexIOInputs {

@@ -5,6 +5,8 @@ import first.robot.subsystems.Index.IndexIO.IndexIOInputs;
 import first.robot.subsystems.Index.IndexIO.IndexIOOutputs;
 import first.robot.utils.FullSubsystem;
 import java.lang.reflect.Field;
+
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Voltage;
 
@@ -34,6 +36,7 @@ public class Index extends FullSubsystem {
         @Override
         public void periodic() {
                 io.updateInputs(inputs);
+                Logger.processInputs("Index", inputs);
         }
 
         @Override

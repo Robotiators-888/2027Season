@@ -2,6 +2,8 @@ package first.robot;
 
 import com.ctre.phoenix6.HootAutoReplay;
 import com.ctre.phoenix6.HootReplay;
+import com.ctre.phoenix6.SignalLogger;
+
 import first.robot.utils.FullSubsystem;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
@@ -16,6 +18,7 @@ import org.wpilib.driverstation.DriverStation;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.hardware.power.PowerDistribution;
 import org.wpilib.hardware.power.PowerDistribution.ModuleType;
+import org.wpilib.system.DataLogManager;
 import org.wpilib.tunable.Tunables;
 
 public class Robot extends LoggedRobot {
@@ -50,7 +53,8 @@ public class Robot extends LoggedRobot {
                         Logger.setVendorLogDirectory(
                             "/home/systemcore/logs/"); // Capture vendor logs
                 } else {
-                        setUseTiming(false); // Run as fast as possible
+                        Logger.addDataReceiver(new NT4Publisher()); // Publish data to NetworkTables
+                        // setUseTiming(false); // Run as fast as possible
                         String logPath =
                             LogFileUtil.findReplayLog(); // Pull the replay log from AdvantageScope
                                                          // (or prompt the user)
@@ -58,12 +62,14 @@ public class Robot extends LoggedRobot {
                         Logger.addDataReceiver(
                             new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim"))
                                 .withNoCompression()); // Save outputs to a new log
+                        DataLogManager.start();
+                        DriverStation.startDataLog(DataLogManager.getLog());
                 }
-
                 Logger.start(); // Start logging! No more data receivers, replay sources, or
                                 // metadata values may be added.
+                SignalLogger.start();
                 container = new RobotContainer();
-                Tunables.publishBoolean("Is Sim", () -> Robot.isSim(), (_)->{});
+                Tunables.publishBoolean("IsSim", () -> Robot.isSim(), (_)->{});
         }
 
         public static boolean isSim() {
