@@ -24,7 +24,7 @@ public class IndexIOReal implements IndexIO {
         private final CoastOut coastRequest = new CoastOut();
         private final StaticBrake brakeRequest = new StaticBrake();
         private final TalonFX IndexMotor =
-            new TalonFX(IndexConstants.kIndex_Motor_CANID, new CANBus(CANPort.CAN_S3));
+            new TalonFX(IndexConstants.kIndexMotorCANID, new CANBus(CANPort.CAN_S3));
         private final TalonFXConfiguration indexConfig = new TalonFXConfiguration();
 
         private double PastkP = -1.0;
